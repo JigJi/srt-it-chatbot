@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SRT Chatbot</title>
+  <link rel="stylesheet" href="sidepanel.css?v=2">
+</head>
+<body>
+  <!-- Login Screen -->
+  <div class="login-container" id="loginContainer">
+    <div class="login-card">
+      <div class="login-logo">
+        <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+          <rect width="48" height="48" rx="12" fill="#1a237e"/>
+          <path d="M14 16h20v2H14zm0 6h16v2H14zm0 6h20v2H14zm0 6h12v2H14z" fill="white"/>
+        </svg>
+      </div>
+      <h1 class="login-title">SRT Chatbot</h1>
+      <p class="login-subtitle">ระบบสืบค้นระเบียบข้อบังคับ การรถไฟแห่งประเทศไทย</p>
+      <form class="login-form" id="loginForm">
+        <div class="input-group">
+          <label for="loginUsername">ชื่อผู้ใช้</label>
+          <input type="text" id="loginUsername" placeholder="กรอกชื่อผู้ใช้" autocomplete="username" required>
+        </div>
+        <div class="input-group">
+          <label for="loginPassword">รหัสผ่าน</label>
+          <input type="password" id="loginPassword" placeholder="กรอกรหัสผ่าน" autocomplete="current-password" required>
+        </div>
+        <button type="submit" id="loginBtn">เข้าสู่ระบบ</button>
+        <div class="login-error" id="loginError"></div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Chat Screen (hidden by default) -->
+  <div class="chat-container" id="chatContainer" style="display:none;">
+    <!-- Sidebar -->
+    <div class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <button class="sidebar-new-chat-btn" id="sidebarNewChatBtn" title="สนทนาใหม่">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 5v14M5 12h14"/>
+          </svg>
+          สนทนาใหม่
+        </button>
+        <button class="sidebar-close-btn" id="sidebarCloseBtn" title="ปิด sidebar">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 6L6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+      <div class="sidebar-list" id="sidebarList">
+        <!-- Conversation items rendered here -->
+      </div>
+      <div class="sidebar-footer">
+        <button class="sidebar-feedback-btn" id="sidebarFeedbackBtn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/>
+          </svg>
+          ส่ง Feedback
+        </button>
+        <button class="sidebar-logout-btn" id="sidebarLogoutBtn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/>
+          </svg>
+          ออกจากระบบ
+        </button>
+      </div>
+    </div>
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- Top bar -->
+    <div class="chat-topbar">
+      <div class="topbar-left">
+        <button class="topbar-btn" id="sidebarToggleBtn" title="เปิด sidebar">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 12h18M3 6h18M3 18h18"/>
+          </svg>
+        </button>
+        <span class="topbar-title">SRT Chatbot</span>
+      </div>
+      <button class="topbar-btn" id="newChatBtn" title="สนทนาใหม่">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 5v14M5 12h14"/>
+        </svg>
+      </button>
+      <button class="topbar-btn" id="logoutBtn" title="ออกจากระบบ">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Messages area -->
+    <div class="chat-messages" id="chatMessages">
+      <!-- Welcome screen -->
+      <div class="welcome-screen" id="welcomeScreen">
+        <div class="welcome-icon">
+          <svg width="56" height="56" viewBox="0 0 48 48" fill="none">
+            <rect width="48" height="48" rx="12" fill="#1a237e"/>
+            <path d="M14 16h20v2H14zm0 6h16v2H14zm0 6h20v2H14zm0 6h12v2H14z" fill="white"/>
+          </svg>
+        </div>
+        <h2 class="welcome-title">สวัสดีครับ มีอะไรให้ช่วยไหม?</h2>
+        <p class="welcome-subtitle">ถามคำถามเกี่ยวกับระเบียบข้อบังคับ รฟท. ได้เลยครับ</p>
+        <div class="welcome-suggestions">
+          <button class="suggestion-btn" data-query="สิทธิลาป่วยของพนักงาน รฟท. มีกี่วัน?">สิทธิลาป่วยของพนักงาน มีกี่วัน?</button>
+          <button class="suggestion-btn" data-query="การขอเบิกค่าเดินทางมีขั้นตอนอย่างไร?">ขั้นตอนการเบิกค่าเดินทาง</button>
+          <button class="suggestion-btn" data-query="โทษทางวินัยของพนักงาน รฟท. มีอะไรบ้าง?">โทษทางวินัยมีอะไรบ้าง?</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Feedback screen -->
+    <div class="feedback-screen" id="feedbackScreen" style="display:none;">
+      <div class="feedback-card">
+        <h2 class="feedback-title">ส่ง Feedback</h2>
+        <p class="feedback-subtitle">ส่งข้อเสนอแนะ แจ้งปัญหา หรือความคิดเห็นถึงทีมงาน</p>
+        <div class="feedback-form">
+          <div class="input-group">
+            <label for="feedbackCategory">หมวดหมู่</label>
+            <select id="feedbackCategory">
+              <option value="suggestion">ข้อเสนอแนะ</option>
+              <option value="bug">แจ้งปัญหา</option>
+              <option value="other">อื่นๆ</option>
+            </select>
+          </div>
+          <div class="input-group">
+            <label for="feedbackMessage">ข้อความ</label>
+            <textarea id="feedbackMessage" placeholder="รายละเอียด..." rows="5"></textarea>
+          </div>
+          <div class="feedback-actions">
+            <button class="feedback-back-btn" id="feedbackBackBtn">ย้อนกลับ</button>
+            <button class="feedback-submit-btn" id="feedbackSubmitBtn">ส่ง Feedback</button>
+          </div>
+          <div class="feedback-status" id="feedbackStatus"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Input area -->
+    <div class="chat-input-wrapper">
+      <div class="chat-input-container">
+        <textarea id="userInput" placeholder="พิมพ์คำถามของท่าน..." rows="1" autocomplete="off"></textarea>
+        <button id="sendBtn" title="ส่ง" disabled>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 19V5M5 12l7-7 7 7"/>
+          </svg>
+        </button>
+      </div>
+      <p class="input-disclaimer">SRT Chatbot สามารถให้ข้อมูลผิดพลาดได้ กรุณาตรวจสอบข้อมูลกับเอกสารต้นฉบับ</p>
+    </div>
+  </div>
+
+  <script src="sidepanel.js?v=2"></script>
+</body>
+</html>

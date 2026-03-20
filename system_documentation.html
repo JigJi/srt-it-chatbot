@@ -1,0 +1,1934 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SRT Chatbot - System Documentation</title>
+    <style>
+        :root {
+            --primary: #1a237e;
+            --primary-light: #3949ab;
+            --accent: #ff6f00;
+            --accent-light: #ffa726;
+            --bg: #f5f5f5;
+            --card: #ffffff;
+            --text: #212121;
+            --text-light: #757575;
+            --border: #e0e0e0;
+            --success: #2e7d32;
+            --warning: #f57f17;
+            --danger: #c62828;
+            --code-bg: #263238;
+            --code-text: #eeffff;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.7;
+        }
+
+        /* Header */
+        .hero {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            color: white;
+            padding: 60px 40px;
+            text-align: center;
+        }
+        .hero h1 {
+            font-size: 2.4rem;
+            margin-bottom: 12px;
+            letter-spacing: -0.5px;
+        }
+        .hero .subtitle {
+            font-size: 1.15rem;
+            opacity: 0.85;
+            max-width: 700px;
+            margin: 0 auto 30px;
+        }
+        .hero-badges {
+            display: flex;
+            gap: 16px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        .badge {
+            background: rgba(255,255,255,0.15);
+            border: 1px solid rgba(255,255,255,0.3);
+            border-radius: 20px;
+            padding: 6px 18px;
+            font-size: 0.85rem;
+            backdrop-filter: blur(4px);
+        }
+
+        /* Navigation */
+        .nav {
+            background: white;
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+        .nav-inner {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            gap: 0;
+            overflow-x: auto;
+        }
+        .nav a {
+            padding: 14px 22px;
+            text-decoration: none;
+            color: var(--text-light);
+            font-size: 0.9rem;
+            white-space: nowrap;
+            border-bottom: 3px solid transparent;
+            transition: all 0.2s;
+        }
+        .nav a:hover {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+            background: #f8f9ff;
+        }
+
+        /* Main */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 24px;
+        }
+
+        /* Section */
+        section {
+            margin-bottom: 60px;
+        }
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 28px;
+        }
+        .section-number {
+            background: var(--primary);
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.1rem;
+            flex-shrink: 0;
+        }
+        .section-header h2 {
+            font-size: 1.6rem;
+            color: var(--primary);
+        }
+
+        /* Cards */
+        .card {
+            background: var(--card);
+            border-radius: 12px;
+            padding: 28px;
+            margin-bottom: 20px;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+            border: 1px solid var(--border);
+        }
+        .card h3 {
+            font-size: 1.15rem;
+            color: var(--primary);
+            margin-bottom: 14px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e8eaf6;
+        }
+        .card h4 {
+            font-size: 1rem;
+            color: var(--text);
+            margin: 16px 0 8px;
+        }
+        .card p, .card li {
+            color: #424242;
+            font-size: 0.95rem;
+        }
+        .card ul, .card ol {
+            padding-left: 24px;
+            margin: 8px 0;
+        }
+        .card li {
+            margin-bottom: 6px;
+        }
+
+        /* Flow Diagram */
+        .flow-container {
+            background: white;
+            border-radius: 16px;
+            padding: 40px 24px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+            border: 1px solid var(--border);
+            overflow-x: auto;
+        }
+        .flow-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0;
+            margin-bottom: 8px;
+            flex-wrap: nowrap;
+        }
+        .flow-box {
+            background: linear-gradient(135deg, #e8eaf6, #c5cae9);
+            border: 2px solid #7986cb;
+            border-radius: 10px;
+            padding: 14px 20px;
+            text-align: center;
+            min-width: 160px;
+            max-width: 220px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--primary);
+            position: relative;
+        }
+        .flow-box.highlight {
+            background: linear-gradient(135deg, #fff3e0, #ffe0b2);
+            border-color: var(--accent);
+            color: #e65100;
+        }
+        .flow-box.success {
+            background: linear-gradient(135deg, #e8f5e9, #c8e6c9);
+            border-color: var(--success);
+            color: var(--success);
+        }
+        .flow-box small {
+            display: block;
+            font-weight: 400;
+            font-size: 0.75rem;
+            margin-top: 4px;
+            opacity: 0.8;
+        }
+        .flow-arrow {
+            font-size: 1.4rem;
+            color: #9e9e9e;
+            padding: 0 8px;
+            flex-shrink: 0;
+        }
+        .flow-arrow-down {
+            text-align: center;
+            font-size: 1.4rem;
+            color: #9e9e9e;
+            padding: 4px 0;
+        }
+        .flow-section-label {
+            text-align: center;
+            font-size: 0.8rem;
+            color: var(--text-light);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin: 20px 0 10px;
+            font-weight: 600;
+        }
+        .flow-group {
+            border: 2px dashed #bdbdbd;
+            border-radius: 12px;
+            padding: 16px;
+            margin: 8px 0;
+        }
+        .flow-group-label {
+            font-size: 0.75rem;
+            color: var(--text-light);
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        /* Tech Stack */
+        .tech-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 16px;
+        }
+        .tech-item {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 18px;
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+        }
+        .tech-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+            font-weight: 700;
+        }
+        .tech-item .tech-name {
+            font-weight: 600;
+            font-size: 0.95rem;
+            margin-bottom: 2px;
+        }
+        .tech-item .tech-desc {
+            font-size: 0.82rem;
+            color: var(--text-light);
+        }
+
+        /* Table */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 12px 0;
+            font-size: 0.9rem;
+        }
+        th {
+            background: #e8eaf6;
+            color: var(--primary);
+            text-align: left;
+            padding: 12px 16px;
+            font-weight: 600;
+        }
+        td {
+            padding: 10px 16px;
+            border-bottom: 1px solid var(--border);
+        }
+        tr:hover td {
+            background: #fafafa;
+        }
+
+        /* Code */
+        .code-block {
+            background: var(--code-bg);
+            color: var(--code-text);
+            border-radius: 8px;
+            padding: 18px 22px;
+            font-family: 'Cascadia Code', 'Fira Code', 'Consolas', monospace;
+            font-size: 0.85rem;
+            overflow-x: auto;
+            line-height: 1.6;
+            margin: 10px 0;
+        }
+        .code-block .comment { color: #546e7a; }
+        .code-block .keyword { color: #c792ea; }
+        .code-block .string { color: #c3e88d; }
+        .code-block .number { color: #f78c6c; }
+        code {
+            background: #e8eaf6;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-family: 'Cascadia Code', 'Fira Code', 'Consolas', monospace;
+            font-size: 0.88em;
+            color: var(--primary);
+        }
+
+        /* Stats */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 16px;
+            margin: 16px 0;
+        }
+        .stat-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+        }
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary);
+            line-height: 1.2;
+        }
+        .stat-value.good { color: var(--success); }
+        .stat-value.warn { color: var(--warning); }
+        .stat-value.bad { color: var(--danger); }
+        .stat-label {
+            font-size: 0.85rem;
+            color: var(--text-light);
+            margin-top: 4px;
+        }
+
+        /* File tree */
+        .file-tree {
+            font-family: 'Cascadia Code', 'Fira Code', 'Consolas', monospace;
+            font-size: 0.85rem;
+            line-height: 1.8;
+            background: #fafafa;
+            border-radius: 8px;
+            padding: 20px 24px;
+            border: 1px solid var(--border);
+        }
+        .file-tree .dir { color: var(--primary); font-weight: 600; }
+        .file-tree .file { color: #424242; }
+        .file-tree .desc { color: var(--text-light); font-style: italic; }
+
+        /* Score bar */
+        .score-bar-container {
+            margin: 8px 0;
+        }
+        .score-bar-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            margin-bottom: 4px;
+        }
+        .score-bar {
+            height: 24px;
+            background: #e0e0e0;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+        .score-bar-fill {
+            height: 100%;
+            border-radius: 12px;
+            transition: width 0.5s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        /* Comparison */
+        .comparison {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        .comparison .card {
+            position: relative;
+        }
+        .version-badge {
+            position: absolute;
+            top: -10px;
+            right: 20px;
+            background: var(--primary);
+            color: white;
+            padding: 4px 14px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        .version-badge.v2 {
+            background: var(--success);
+        }
+
+        /* Pipeline step */
+        .pipeline-step {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 24px;
+            align-items: flex-start;
+        }
+        .step-marker {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.9rem;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+        .step-content {
+            flex: 1;
+        }
+        .step-content h4 {
+            margin-bottom: 6px;
+            color: var(--primary);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero { padding: 40px 20px; }
+            .hero h1 { font-size: 1.8rem; }
+            .container { padding: 24px 16px; }
+            .comparison { grid-template-columns: 1fr; }
+            .flow-row { flex-wrap: wrap; justify-content: center; }
+            .flow-box { min-width: 140px; font-size: 0.78rem; }
+            .nav a { padding: 12px 14px; font-size: 0.82rem; }
+        }
+
+        /* Smooth scroll */
+        html { scroll-behavior: smooth; }
+
+        /* Separator */
+        .divider {
+            border: none;
+            border-top: 2px solid var(--border);
+            margin: 40px 0;
+        }
+    </style>
+</head>
+<body>
+
+<!-- Hero -->
+<div class="hero">
+    <h1>SRT Chatbot System Documentation</h1>
+    <p class="subtitle">
+        ระบบ Chatbot ตอบคำถามระเบียบข้อบังคับการรถไฟแห่งประเทศไทย<br>
+        ใช้เทคโนโลยี RAG (Retrieval-Augmented Generation) ผ่าน Chrome Extension
+    </p>
+    <div class="hero-badges">
+        <span class="badge">FastAPI + Python</span>
+        <span class="badge">Chrome Extension (Manifest V3)</span>
+        <span class="badge">OpenAI GPT-4o-mini</span>
+        <span class="badge">ChromaDB</span>
+        <span class="badge">Hybrid Search (Embedding + BM25)</span>
+    </div>
+</div>
+
+<!-- Navigation -->
+<div class="nav">
+    <div class="nav-inner">
+        <a href="#flow">Flow การทำงาน</a>
+        <a href="#architecture">สถาปัตยกรรม</a>
+        <a href="#data-pipeline">Data Pipeline</a>
+        <a href="#backend">Backend</a>
+        <a href="#rag">RAG Pipeline</a>
+        <a href="#frontend">Frontend</a>
+        <a href="#auth">Authentication</a>
+        <a href="#qa">QA & ผลลัพธ์</a>
+        <a href="#files">โครงสร้างไฟล์</a>
+    </div>
+</div>
+
+<div class="container">
+
+<!-- ============================================ -->
+<!-- SECTION 1: SYSTEM FLOW                       -->
+<!-- ============================================ -->
+<section id="flow">
+    <div class="section-header">
+        <div class="section-number">1</div>
+        <h2>Flow การทำงานทั้งหมดของระบบ</h2>
+    </div>
+
+    <div class="flow-container">
+
+        <!-- Part A: Data Preparation -->
+        <div class="flow-section-label">Part A &mdash; Data Preparation (ทำครั้งเดียว)</div>
+
+        <div class="flow-row">
+            <div class="flow-box">
+                PDF ระเบียบ รฟท.
+                <small>44 ไฟล์ ภาษาไทย</small>
+            </div>
+            <div class="flow-arrow">&rarr;</div>
+            <div class="flow-box highlight">
+                GPT-4o Extract
+                <small>extract_structured.py</small>
+            </div>
+            <div class="flow-arrow">&rarr;</div>
+            <div class="flow-box">
+                Structured JSON
+                <small>39 ไฟล์ (sections + Q&A)</small>
+            </div>
+            <div class="flow-arrow">&rarr;</div>
+            <div class="flow-box highlight">
+                Embedding + Ingest
+                <small>ingest_v2.py</small>
+            </div>
+            <div class="flow-arrow">&rarr;</div>
+            <div class="flow-box success">
+                ChromaDB
+                <small>1,131 chunks</small>
+            </div>
+        </div>
+
+        <hr class="divider" style="margin: 30px 0;">
+
+        <!-- Part B: User Query Flow -->
+        <div class="flow-section-label">Part B &mdash; User Query Flow (ทุกครั้งที่ถาม)</div>
+
+        <div class="flow-row">
+            <div class="flow-box success">
+                User พิมพ์คำถาม
+                <small>Chrome Extension Side Panel</small>
+            </div>
+            <div class="flow-arrow">&rarr;</div>
+            <div class="flow-box">
+                POST /api/chat/stream
+                <small>+ JWT Token + History</small>
+            </div>
+            <div class="flow-arrow">&rarr;</div>
+            <div class="flow-box highlight">
+                Query Rewrite
+                <small>GPT-4o-mini ปรับคำถาม</small>
+            </div>
+        </div>
+
+        <div class="flow-arrow-down">&darr;</div>
+
+        <div class="flow-group">
+            <div class="flow-group-label">Hybrid Search &mdash; ค้นหาแบบผสม</div>
+            <div class="flow-row">
+                <div class="flow-box">
+                    Embedding Search
+                    <small>text-embedding-3-small<br>Cosine Similarity</small>
+                </div>
+                <div class="flow-arrow">+</div>
+                <div class="flow-box">
+                    BM25 Keyword Search
+                    <small>Thai Tokenizer<br>BM25Okapi</small>
+                </div>
+                <div class="flow-arrow">+</div>
+                <div class="flow-box">
+                    Metadata Filter
+                    <small>regulation_number<br>(ถ้าระบุฉบับ)</small>
+                </div>
+            </div>
+            <div class="flow-arrow-down">&darr;</div>
+            <div class="flow-row">
+                <div class="flow-box highlight">
+                    Reciprocal Rank Fusion (RRF)
+                    <small>รวมคะแนน + Q&A Boost 1.5x + Source Boost 5x</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="flow-arrow-down">&darr;</div>
+
+        <div class="flow-row">
+            <div class="flow-box">
+                Build Prompt
+                <small>System + History + Context + Query</small>
+            </div>
+            <div class="flow-arrow">&rarr;</div>
+            <div class="flow-box highlight">
+                GPT-4o-mini
+                <small>Generate Answer (Stream)</small>
+            </div>
+            <div class="flow-arrow">&rarr;</div>
+            <div class="flow-box">
+                Parse &lt;&lt;REFS&gt;&gt;
+                <small>กรอง Source ที่ใช้จริง</small>
+            </div>
+            <div class="flow-arrow">&rarr;</div>
+            <div class="flow-box success">
+                แสดงคำตอบ + แหล่งอ้างอิง
+                <small>SSE Stream &rarr; UI</small>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+<!-- ============================================ -->
+<!-- SECTION 2: ARCHITECTURE                      -->
+<!-- ============================================ -->
+<section id="architecture">
+    <div class="section-header">
+        <div class="section-number">2</div>
+        <h2>สถาปัตยกรรมระบบ (Tech Stack)</h2>
+    </div>
+
+    <div class="tech-grid">
+        <div class="tech-item">
+            <div class="tech-icon" style="background:#e8eaf6; color:var(--primary);">Py</div>
+            <div>
+                <div class="tech-name">FastAPI + Uvicorn</div>
+                <div class="tech-desc">Backend API framework, Python 3.10, port 8000</div>
+            </div>
+        </div>
+        <div class="tech-item">
+            <div class="tech-icon" style="background:#e8f5e9; color:var(--success);">Cr</div>
+            <div>
+                <div class="tech-name">Chrome Extension</div>
+                <div class="tech-desc">Manifest V3, Side Panel UI, Vanilla JS/CSS/HTML</div>
+            </div>
+        </div>
+        <div class="tech-item">
+            <div class="tech-icon" style="background:#fff3e0; color:var(--accent);">AI</div>
+            <div>
+                <div class="tech-name">OpenAI GPT-4o-mini</div>
+                <div class="tech-desc">Chat model สำหรับตอบคำถาม + Query rewrite</div>
+            </div>
+        </div>
+        <div class="tech-item">
+            <div class="tech-icon" style="background:#fce4ec; color:#c62828;">Em</div>
+            <div>
+                <div class="tech-name">text-embedding-3-small</div>
+                <div class="tech-desc">Embedding model สำหรับ semantic search</div>
+            </div>
+        </div>
+        <div class="tech-item">
+            <div class="tech-icon" style="background:#e0f2f1; color:#00695c;">DB</div>
+            <div>
+                <div class="tech-name">ChromaDB</div>
+                <div class="tech-desc">Vector database, persistent storage, cosine similarity</div>
+            </div>
+        </div>
+        <div class="tech-item">
+            <div class="tech-icon" style="background:#f3e5f5; color:#6a1b9a;">BM</div>
+            <div>
+                <div class="tech-name">BM25Okapi</div>
+                <div class="tech-desc">Keyword search engine, Thai tokenizer</div>
+            </div>
+        </div>
+        <div class="tech-item">
+            <div class="tech-icon" style="background:#e1f5fe; color:#0277bd;">JW</div>
+            <div>
+                <div class="tech-name">JWT + Bcrypt</div>
+                <div class="tech-desc">Authentication ด้วย JSON Web Token</div>
+            </div>
+        </div>
+        <div class="tech-item">
+            <div class="tech-icon" style="background:#efebe9; color:#4e342e;">SS</div>
+            <div>
+                <div class="tech-name">Server-Sent Events (SSE)</div>
+                <div class="tech-desc">Streaming response แบบ real-time</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ============================================ -->
+<!-- SECTION 3: DATA PIPELINE                     -->
+<!-- ============================================ -->
+<section id="data-pipeline">
+    <div class="section-header">
+        <div class="section-number">3</div>
+        <h2>Data Pipeline &mdash; การจัดเตรียมข้อมูล</h2>
+    </div>
+
+    <!-- Step 1: Extract -->
+    <div class="card">
+        <h3>3.1 Structured Data Extraction (extract_structured.py)</h3>
+        <p>ใช้ GPT-4o วิเคราะห์เอกสาร PDF ทุกไฟล์<b>ครั้งเดียว</b> แล้วสร้าง Structured JSON ที่มีโครงสร้างชัดเจน</p>
+
+        <h4>ขั้นตอนการทำงาน:</h4>
+        <div class="pipeline-step">
+            <div class="step-marker">1</div>
+            <div class="step-content">
+                <h4>อ่าน PDF</h4>
+                <p>ใช้ PyPDF อ่านข้อความจากทุกหน้าของ PDF แต่ละไฟล์</p>
+            </div>
+        </div>
+        <div class="pipeline-step">
+            <div class="step-marker">2</div>
+            <div class="step-content">
+                <h4>แบ่งเอกสารขนาดใหญ่</h4>
+                <p>เอกสารที่มีข้อความ &gt; 25,000 ตัวอักษร จะถูกแบ่งส่ง API เป็นส่วนๆ ตาม page boundary โดยมี overlap 2 หน้า เพื่อไม่ให้ section ถูกตัดขาด</p>
+            </div>
+        </div>
+        <div class="pipeline-step">
+            <div class="step-marker">3</div>
+            <div class="step-content">
+                <h4>ส่ง GPT-4o วิเคราะห์</h4>
+                <p>ส่งข้อความพร้อม prompt ที่กำหนดให้สกัดข้อมูลเป็น JSON format ประกอบด้วย: sections (แยกตามข้อ/มาตรา), Q&A pairs (คำถาม-คำตอบ), key_facts (ข้อเท็จจริงสำคัญ), amounts (ตัวเลขสำคัญ) พร้อมแก้ไขปัญหาสระอำแตก (อ ำ &rarr; อำ)</p>
+            </div>
+        </div>
+        <div class="pipeline-step">
+            <div class="step-marker">4</div>
+            <div class="step-content">
+                <h4>บันทึก JSON</h4>
+                <p>บันทึกผลลัพธ์เป็น JSON 1 ไฟล์ต่อ 1 เอกสาร ใน <code>backend/structured_data/</code></p>
+            </div>
+        </div>
+
+        <h4>JSON Schema ที่ได้:</h4>
+        <div class="code-block">
+{
+  <span class="string">"regulation_number"</span>: <span class="string">"1.8"</span>,
+  <span class="string">"regulation_type"</span>: <span class="string">"ระเบียบ"</span>,
+  <span class="string">"title"</span>: <span class="string">"ว่าด้วยการลาของพนักงาน..."</span>,
+  <span class="string">"effective_date"</span>: <span class="string">"2545-03-01"</span>,
+  <span class="string">"summary"</span>: <span class="string">"สรุปเนื้อหา 1-3 ประโยค"</span>,
+  <span class="string">"topics"</span>: [<span class="string">"การลา"</span>, <span class="string">"สิทธิพนักงาน"</span>],
+  <span class="string">"sections"</span>: [{
+    <span class="string">"section_number"</span>: <span class="string">"ข้อ 5"</span>,
+    <span class="string">"section_type"</span>: <span class="string">"provision"</span>,
+    <span class="string">"content_cleaned"</span>: <span class="string">"เนื้อหาที่แก้สระอำแล้ว..."</span>,
+    <span class="string">"key_facts"</span>: [<span class="string">"ลาป่วยได้ไม่เกิน 60 วัน/ปี"</span>],
+    <span class="string">"amounts"</span>: [{<span class="string">"description"</span>: <span class="string">"ลาป่วย"</span>, <span class="string">"value"</span>: <span class="number">60</span>, <span class="string">"unit"</span>: <span class="string">"วัน"</span>}]
+  }],
+  <span class="string">"qa_pairs"</span>: [{
+    <span class="string">"question"</span>: <span class="string">"พนักงานลาป่วยได้สูงสุดกี่วันต่อปี?"</span>,
+    <span class="string">"answer"</span>: <span class="string">"ลาป่วยได้ไม่เกิน 60 วันทำการต่อปี"</span>,
+    <span class="string">"section_ref"</span>: <span class="string">"ข้อ 5"</span>,
+    <span class="string">"question_type"</span>: <span class="string">"factual_number"</span>
+  }]
+}
+        </div>
+
+        <h4>ผลลัพธ์:</h4>
+        <table>
+            <tr><th>รายการ</th><th>จำนวน</th></tr>
+            <tr><td>PDF ต้นทาง</td><td>44 ไฟล์</td></tr>
+            <tr><td>JSON ที่สร้างได้</td><td>39 ไฟล์ (5 ไฟล์เป็น scan ไม่มี text)</td></tr>
+            <tr><td>Model ที่ใช้</td><td>GPT-4o (one-time cost)</td></tr>
+        </table>
+    </div>
+
+    <!-- Step 2: Ingest -->
+    <div class="card">
+        <h3>3.2 Ingestion to ChromaDB (ingest_v2.py)</h3>
+        <p>อ่าน Structured JSON ทั้งหมด แล้วสร้าง embedding vectors เก็บใน ChromaDB</p>
+
+        <h4>ประเภท Chunks ที่สร้าง:</h4>
+        <table>
+            <tr><th>ประเภท</th><th>จำนวน</th><th>Embedding Text Format</th></tr>
+            <tr>
+                <td><b>Section Chunks</b></td>
+                <td>846</td>
+                <td>[ชื่อระเบียบ] + เลขข้อ + เนื้อหา + สรุป key_facts + ตัวเลขสำคัญ</td>
+            </tr>
+            <tr>
+                <td><b>Q&A Pair Chunks</b></td>
+                <td>285</td>
+                <td>[ชื่อระเบียบ] + คำถาม: ... + คำตอบ: ...</td>
+            </tr>
+            <tr>
+                <td><b>รวม</b></td>
+                <td><b>1,131</b></td>
+                <td></td>
+            </tr>
+        </table>
+
+        <h4>Metadata ที่เก็บ:</h4>
+        <p>
+            <code>source</code>, <code>regulation_number</code>, <code>regulation_type</code>,
+            <code>section_number</code>, <code>section_type</code>, <code>page_start</code>,
+            <code>page_end</code>, <code>chunk_type</code>
+            &mdash; สำหรับ Q&A: <code>question</code>, <code>answer</code>, <code>question_type</code>
+        </p>
+
+        <h4>ข้อดีเทียบกับ v1 (page-based chunking):</h4>
+        <ul>
+            <li>Section ไม่ถูกตัดที่ขอบหน้า (ข้อ 5 ที่อยู่หน้า 3-4 จะอยู่ใน chunk เดียว)</li>
+            <li>มี metadata ที่สมบูรณ์สำหรับ filtering และ ranking</li>
+            <li>Q&A pairs ช่วยให้ semantic search จับคู่คำถามได้แม่นยำขึ้น</li>
+            <li>ข้อความสะอาด (แก้สระอำแตก, normalize เลขไทย)</li>
+        </ul>
+    </div>
+</section>
+
+<!-- ============================================ -->
+<!-- SECTION 4: BACKEND                           -->
+<!-- ============================================ -->
+<section id="backend">
+    <div class="section-header">
+        <div class="section-number">4</div>
+        <h2>Backend API (FastAPI)</h2>
+    </div>
+
+    <div class="card">
+        <h3>4.1 API Endpoints</h3>
+        <table>
+            <tr><th>Endpoint</th><th>Method</th><th>Auth</th><th>รายละเอียด</th></tr>
+            <tr><td><code>/</code></td><td>GET</td><td>-</td><td>Redirect ไปหน้า Web UI</td></tr>
+            <tr><td><code>/api/login</code></td><td>POST</td><td>-</td><td>Login ด้วย username/password &rarr; JWT token</td></tr>
+            <tr><td><code>/api/health</code></td><td>GET</td><td>-</td><td>Health check</td></tr>
+            <tr><td><code>/api/chat</code></td><td>POST</td><td>JWT</td><td>ส่งคำถาม &rarr; คำตอบ + sources (non-streaming)</td></tr>
+            <tr><td><code>/api/chat/stream</code></td><td>POST</td><td>JWT</td><td>ส่งคำถาม &rarr; SSE stream tokens + sources</td></tr>
+            <tr><td><code>/api/reindex</code></td><td>POST</td><td>-</td><td>Invalidate BM25 cache</td></tr>
+            <tr><td><code>/api/reindex-v2</code></td><td>POST</td><td>-</td><td>Re-ingest structured JSON + invalidate cache</td></tr>
+        </table>
+    </div>
+
+    <div class="card">
+        <h3>4.2 Request / Response Format</h3>
+
+        <h4>POST /api/chat/stream</h4>
+        <div class="code-block">
+<span class="comment">// Request</span>
+{
+  <span class="string">"message"</span>: <span class="string">"พนักงานลาป่วยได้กี่วัน?"</span>,
+  <span class="string">"history"</span>: [
+    {<span class="string">"role"</span>: <span class="string">"user"</span>, <span class="string">"content"</span>: <span class="string">"คำถามก่อนหน้า"</span>},
+    {<span class="string">"role"</span>: <span class="string">"bot"</span>, <span class="string">"content"</span>: <span class="string">"คำตอบก่อนหน้า"</span>}
+  ]
+}
+
+<span class="comment">// Response (SSE stream)</span>
+data: {<span class="string">"type"</span>: <span class="string">"token"</span>, <span class="string">"content"</span>: <span class="string">"พนักงาน"</span>}
+data: {<span class="string">"type"</span>: <span class="string">"token"</span>, <span class="string">"content"</span>: <span class="string">"สามารถ"</span>}
+...
+data: {<span class="string">"type"</span>: <span class="string">"done"</span>, <span class="string">"sources"</span>: [{<span class="string">"source"</span>: <span class="string">"..."</span>, <span class="string">"pages"</span>: [<span class="number">1</span>,<span class="number">2</span>]}]}
+        </div>
+    </div>
+
+    <div class="card">
+        <h3>4.3 Configuration (config.py)</h3>
+        <table>
+            <tr><th>Parameter</th><th>ค่า</th><th>รายละเอียด</th></tr>
+            <tr><td><code>CHAT_MODEL</code></td><td>gpt-4o-mini</td><td>Model สำหรับตอบคำถาม</td></tr>
+            <tr><td><code>EMBEDDING_MODEL</code></td><td>text-embedding-3-small</td><td>Model สำหรับ embedding</td></tr>
+            <tr><td><code>TOP_K</code></td><td>15</td><td>จำนวน chunks ที่ดึงจาก search</td></tr>
+            <tr><td><code>MAX_ANSWER_TOKENS</code></td><td>600</td><td>จำนวน token สูงสุดของคำตอบ</td></tr>
+            <tr><td><code>MAX_CONTEXT_CHUNKS</code></td><td>20</td><td>จำนวน chunks สูงสุดใน prompt</td></tr>
+            <tr><td><code>QA_BOOST_WEIGHT</code></td><td>1.5</td><td>ตัวคูณ RRF สำหรับ Q&A pair matches</td></tr>
+            <tr><td><code>CHROMA_COLLECTION</code></td><td>srt_regulations</td><td>ชื่อ collection ใน ChromaDB</td></tr>
+        </table>
+    </div>
+</section>
+
+<!-- ============================================ -->
+<!-- SECTION 5: RAG PIPELINE                      -->
+<!-- ============================================ -->
+<section id="rag">
+    <div class="section-header">
+        <div class="section-number">5</div>
+        <h2>RAG Pipeline (rag.py)</h2>
+    </div>
+
+    <div class="card">
+        <h3>5.1 Query Rewriting</h3>
+        <p>ก่อนค้นหา ระบบจะใช้ GPT-4o-mini ปรับคำถามของผู้ใช้ให้เหมาะกับการค้นหา:</p>
+        <ul>
+            <li>ขยายคำย่อ: รฟท. &rarr; การรถไฟแห่งประเทศไทย, พรบ. &rarr; พระราชบัญญัติ</li>
+            <li>รักษาเลขฉบับ ตัวเลข วันที่ ไม่ให้หายไป</li>
+            <li>เติมบริบทจาก conversation history ถ้าเป็นคำถามต่อเนื่อง</li>
+        </ul>
+    </div>
+
+    <div class="card">
+        <h3>5.2 Hybrid Search (Embedding + BM25 + RRF)</h3>
+
+        <h4>1. Embedding Search (Semantic)</h4>
+        <p>สร้าง embedding จากคำถาม แล้วค้นหาใน ChromaDB ด้วย cosine similarity</p>
+
+        <h4>2. BM25 Search (Keyword)</h4>
+        <p>ค้นหาด้วย keyword matching ผ่าน BM25Okapi พร้อม Thai-aware tokenizer ที่ normalize เลขไทย &harr; อารบิก</p>
+
+        <h4>3. Metadata-Filtered Search</h4>
+        <p>ถ้าคำถามอ้างถึง "ฉบับที่ X.Y" ระบบจะทำ embedding search เพิ่มอีกรอบ โดย filter เฉพาะ <code>regulation_number = X.Y</code> และ boost 2x</p>
+
+        <h4>4. Reciprocal Rank Fusion (RRF)</h4>
+        <p>รวมคะแนนจากทุก search ด้วยสูตร: <code>score = 1 / (k + rank)</code> โดย k=60</p>
+        <table>
+            <tr><th>Boost</th><th>ตัวคูณ</th><th>เงื่อนไข</th></tr>
+            <tr><td>Q&A Pair Boost</td><td>1.5x</td><td>chunk_type == "qa_pair"</td></tr>
+            <tr><td>Source Boost</td><td>5.0x</td><td>regulation_number ตรงกับที่ระบุในคำถาม</td></tr>
+            <tr><td>Metadata Filter Boost</td><td>2.0x</td><td>ผลจาก metadata-filtered search</td></tr>
+        </table>
+    </div>
+
+    <div class="card">
+        <h3>5.3 Prompt Construction</h3>
+        <p>สร้าง prompt ให้ GPT-4o-mini ประกอบด้วย:</p>
+        <ol>
+            <li><b>System Prompt</b> &mdash; กำหนดบทบาทเป็นเจ้าหน้าที่ผู้เชี่ยวชาญ, ใช้ภาษาราชการ, ตอบจากเอกสารเท่านั้น</li>
+            <li><b>Conversation History</b> &mdash; บทสนทนาก่อนหน้า 3 คู่ล่าสุด เพื่อให้จำบริบทได้</li>
+            <li><b>Context (Section Chunks)</b> &mdash; จัดกลุ่มตาม source, เรียงตามหมายเลขข้อ + หน้า</li>
+            <li><b>Context (Q&A Pairs)</b> &mdash; แสดงแยกในส่วน "คำถาม-คำตอบที่เกี่ยวข้อง"</li>
+            <li><b>User Query</b> &mdash; คำถามปัจจุบัน</li>
+        </ol>
+
+        <h4>Citation Filtering (&lt;&lt;REFS&gt;&gt;)</h4>
+        <p>LLM ถูกสั่งให้ระบุชื่อเอกสารที่ใช้ตอบจริงใน tag <code>&lt;&lt;REFS&gt;&gt;ชื่อ1||ชื่อ2&lt;&lt;/REFS&gt;&gt;</code> ระบบจะ parse tag นี้ออก แล้วกรองให้แสดงเฉพาะ source ที่ถูกอ้างอิงจริง ป้องกัน hallucinated sources</p>
+    </div>
+
+    <div class="card">
+        <h3>5.4 Streaming Response</h3>
+        <p>คำตอบถูกส่งแบบ Server-Sent Events (SSE) เพื่อให้ผู้ใช้เห็นคำตอบทีละคำแบบ real-time:</p>
+        <ul>
+            <li>แต่ละ token ส่งเป็น <code>{"type": "token", "content": "..."}</code></li>
+            <li>เมื่อจบ ส่ง <code>{"type": "done", "sources": [...]}</code> พร้อมรายการ sources</li>
+            <li>ระบบตรวจจับ <code>&lt;&lt;REFS&gt;&gt;</code> ระหว่าง stream แล้วไม่ส่งส่วนนั้นไปแสดงผล</li>
+        </ul>
+    </div>
+</section>
+
+<!-- ============================================ -->
+<!-- SECTION 6: FRONTEND                          -->
+<!-- ============================================ -->
+<section id="frontend">
+    <div class="section-header">
+        <div class="section-number">6</div>
+        <h2>Frontend (Chrome Extension)</h2>
+    </div>
+
+    <div class="card">
+        <h3>6.1 Chrome Extension (Manifest V3)</h3>
+        <p>Extension แบบ Side Panel ด้านขวาของ Chrome กดไอคอน extension แล้วเปิด panel ได้เลย</p>
+        <table>
+            <tr><th>ไฟล์</th><th>หน้าที่</th></tr>
+            <tr><td><code>manifest.json</code></td><td>Config extension: permissions, icons, side panel</td></tr>
+            <tr><td><code>sidepanel.html</code></td><td>โครงสร้าง HTML &mdash; หน้า Login + หน้า Chat</td></tr>
+            <tr><td><code>sidepanel.css</code></td><td>Styling &mdash; สีน้ำเงิน gradient, animation, responsive</td></tr>
+            <tr><td><code>sidepanel.js</code></td><td>Logic &mdash; auth, chat, SSE streaming, history</td></tr>
+            <tr><td><code>background.js</code></td><td>Service worker (Manifest V3 required)</td></tr>
+        </table>
+    </div>
+
+    <div class="card">
+        <h3>6.2 หน้าจอและฟีเจอร์</h3>
+
+        <h4>หน้า Login</h4>
+        <ul>
+            <li>กรอก Username / Password</li>
+            <li>JWT token เก็บใน <code>sessionStorage</code></li>
+            <li>แสดง error ถ้า login ไม่สำเร็จ</li>
+        </ul>
+
+        <h4>หน้า Chat</h4>
+        <ul>
+            <li>พิมพ์คำถาม &rarr; กด Enter หรือปุ่มส่ง</li>
+            <li>แสดง loading animation (3 จุด) ระหว่างรอ</li>
+            <li>คำตอบ stream มาทีละคำ แบบ real-time</li>
+            <li>แสดงแหล่งอ้างอิงแบบ collapse/expand (กดเปิด-ปิดได้)</li>
+            <li>เก็บ chat history 6 ข้อความล่าสุด ส่งไป backend ทุกครั้ง</li>
+            <li>ปุ่ม Logout มุมขวาบน</li>
+        </ul>
+    </div>
+</section>
+
+<!-- ============================================ -->
+<!-- SECTION 7: AUTH                              -->
+<!-- ============================================ -->
+<section id="auth">
+    <div class="section-header">
+        <div class="section-number">7</div>
+        <h2>Authentication System</h2>
+    </div>
+
+    <div class="card">
+        <h3>7.1 JWT Authentication (auth.py)</h3>
+        <table>
+            <tr><th>รายการ</th><th>รายละเอียด</th></tr>
+            <tr><td>Algorithm</td><td>HS256</td></tr>
+            <tr><td>Token Expiry</td><td>8 ชั่วโมง</td></tr>
+            <tr><td>Password Hashing</td><td>bcrypt</td></tr>
+            <tr><td>User Storage</td><td><code>backend/users.json</code></td></tr>
+            <tr><td>JWT Secret</td><td>จาก <code>.env</code> (JWT_SECRET)</td></tr>
+        </table>
+
+        <h4>Flow:</h4>
+        <ol>
+            <li>Client ส่ง <code>POST /api/login</code> พร้อม username + password</li>
+            <li>Server ตรวจ bcrypt hash กับ <code>users.json</code></li>
+            <li>ถ้าถูก &rarr; สร้าง JWT token (8 ชม.) ส่งกลับ</li>
+            <li>Client เก็บ token ใน sessionStorage แล้วแนบ <code>Authorization: Bearer {token}</code> ทุก request</li>
+            <li>Server decode JWT &rarr; ตรวจ expiry &rarr; อนุญาตใช้งาน หรือ 401</li>
+        </ol>
+    </div>
+</section>
+
+<!-- ============================================ -->
+<!-- SECTION 8: QA RESULTS                        -->
+<!-- ============================================ -->
+<style>
+    /* Chart styles */
+    .chart-container {
+        background: white;
+        border-radius: 12px;
+        padding: 28px;
+        margin-bottom: 20px;
+        box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+        border: 1px solid var(--border);
+        overflow-x: auto;
+    }
+    .chart-title {
+        font-size: 1rem;
+        font-weight: 600;
+        color: var(--primary);
+        margin-bottom: 20px;
+    }
+
+    /* Bar chart */
+    .bar-chart {
+        display: flex;
+        align-items: flex-end;
+        gap: 6px;
+        height: 220px;
+        padding: 0 4px 30px;
+        position: relative;
+        border-bottom: 2px solid var(--border);
+        min-width: 700px;
+    }
+    .bar-chart::before {
+        content: '';
+        position: absolute;
+        left: 0; right: 0;
+        bottom: calc(30px + 220px * 0.54);
+        border-top: 1px dashed #e0e0e0;
+    }
+    .bar-group {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        flex: 1;
+        min-width: 36px;
+        position: relative;
+    }
+    .bar {
+        width: 100%;
+        max-width: 44px;
+        border-radius: 4px 4px 0 0;
+        position: relative;
+        transition: height 0.5s ease;
+        cursor: default;
+    }
+    .bar-value {
+        position: absolute;
+        top: -20px;
+        left: 50%;
+        transform: translateX(-50%);
+        font-size: 0.7rem;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+    .bar-label {
+        position: absolute;
+        bottom: -26px;
+        left: 50%;
+        transform: translateX(-50%) rotate(-45deg);
+        transform-origin: top left;
+        font-size: 0.65rem;
+        color: var(--text-light);
+        white-space: nowrap;
+    }
+    .bar-chart .y-label {
+        position: absolute;
+        left: -8px;
+        font-size: 0.7rem;
+        color: var(--text-light);
+    }
+
+    /* Gridlines */
+    .chart-grid {
+        position: absolute;
+        left: 0; right: 0; top: 0; bottom: 30px;
+        pointer-events: none;
+    }
+    .chart-grid-line {
+        position: absolute;
+        left: 0; right: 0;
+        border-top: 1px dashed #eeeeee;
+    }
+
+    /* Milestone timeline */
+    .timeline {
+        position: relative;
+        padding-left: 40px;
+    }
+    .timeline::before {
+        content: '';
+        position: absolute;
+        left: 18px;
+        top: 0;
+        bottom: 0;
+        width: 3px;
+        background: linear-gradient(to bottom, var(--primary), var(--success));
+        border-radius: 2px;
+    }
+    .timeline-item {
+        position: relative;
+        padding-bottom: 28px;
+    }
+    .timeline-item:last-child {
+        padding-bottom: 0;
+    }
+    .timeline-dot {
+        position: absolute;
+        left: -29px;
+        top: 4px;
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        background: var(--primary);
+        border: 3px solid white;
+        box-shadow: 0 0 0 2px var(--primary);
+        z-index: 1;
+    }
+    .timeline-dot.milestone {
+        background: var(--accent);
+        box-shadow: 0 0 0 2px var(--accent);
+    }
+    .timeline-dot.final {
+        background: var(--success);
+        box-shadow: 0 0 0 2px var(--success);
+        width: 26px;
+        height: 26px;
+        left: -31px;
+        top: 2px;
+    }
+    .timeline-date {
+        font-size: 0.78rem;
+        color: var(--text-light);
+        margin-bottom: 4px;
+        font-weight: 600;
+    }
+    .timeline-title {
+        font-size: 1rem;
+        font-weight: 700;
+        color: var(--text);
+        margin-bottom: 4px;
+    }
+    .timeline-score {
+        display: inline-block;
+        background: #e8eaf6;
+        color: var(--primary);
+        padding: 2px 10px;
+        border-radius: 10px;
+        font-size: 0.82rem;
+        font-weight: 700;
+        margin-right: 6px;
+    }
+    .timeline-score.up {
+        background: #e8f5e9;
+        color: var(--success);
+    }
+    .timeline-score.down {
+        background: #fce4ec;
+        color: var(--danger);
+    }
+    .timeline-desc {
+        font-size: 0.88rem;
+        color: #555;
+        margin-top: 6px;
+        line-height: 1.6;
+    }
+    .timeline-changes {
+        margin: 6px 0 0 0;
+        padding-left: 18px;
+        font-size: 0.84rem;
+        color: #616161;
+    }
+    .timeline-changes li {
+        margin-bottom: 3px;
+    }
+
+    /* Improvement summary boxes */
+    .improvement-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+        gap: 16px;
+        margin: 20px 0;
+    }
+    .improvement-card {
+        background: white;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 20px;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+    }
+    .improvement-card::before {
+        content: '';
+        position: absolute;
+        top: 0; left: 0; right: 0;
+        height: 4px;
+    }
+    .improvement-card.green::before { background: var(--success); }
+    .improvement-card.orange::before { background: var(--accent); }
+    .improvement-arrow {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        margin-bottom: 6px;
+    }
+    .improvement-arrow .old {
+        font-size: 1.1rem;
+        color: var(--text-light);
+        text-decoration: line-through;
+    }
+    .improvement-arrow .arrow {
+        font-size: 1.2rem;
+        color: var(--success);
+    }
+    .improvement-arrow .new {
+        font-size: 1.6rem;
+        font-weight: 700;
+        color: var(--success);
+    }
+    .improvement-label {
+        font-size: 0.85rem;
+        color: var(--text-light);
+    }
+    .improvement-delta {
+        display: inline-block;
+        background: #e8f5e9;
+        color: var(--success);
+        padding: 2px 8px;
+        border-radius: 8px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        margin-top: 4px;
+    }
+</style>
+
+<section id="qa">
+    <div class="section-header">
+        <div class="section-number">8</div>
+        <h2>QA Audit & Progress</h2>
+    </div>
+
+    <!-- 8.1 QA System -->
+    <div class="card">
+        <h3>8.1 ระบบ QA Audit (qa_audit.py)</h3>
+        <p>ระบบทดสอบอัตโนมัติที่ประเมินคุณภาพคำตอบของ chatbot:</p>
+        <ol>
+            <li>สร้าง 50-100 คำถามทดสอบจากเนื้อหาระเบียบ ด้วย GPT (หลากหลายประเภท: ตัวเลข, ขั้นตอน, นิยาม, เงื่อนไข, สถานการณ์)</li>
+            <li>ส่งคำถามแต่ละข้อไปยัง API (ผ่าน JWT auth)</li>
+            <li>ใช้ GPT ประเมินคำตอบ: คะแนน 0-10, ความถูกต้อง, ความกระชับ, ภาษา</li>
+            <li>สร้างรายงาน Markdown + JSON บันทึกใน <code>qa_audits/</code></li>
+        </ol>
+        <p style="margin-top:10px; color: var(--text-light); font-size:0.9rem;">ทำการทดสอบทั้งหมด <b>20 รอบ</b> ตลอดระยะเวลาพัฒนา (15-16 มี.ค. 2569)</p>
+    </div>
+
+    <!-- 8.2 Improvement Summary -->
+    <div class="card">
+        <h3>8.2 สรุปผลการพัฒนา (Baseline &rarr; Final)</h3>
+
+        <div class="improvement-grid">
+            <div class="improvement-card green">
+                <div class="improvement-arrow">
+                    <span class="old">5.4</span>
+                    <span class="arrow">&rarr;</span>
+                    <span class="new">7.4</span>
+                </div>
+                <div class="improvement-label">คะแนนเฉลี่ย (/10)</div>
+                <div class="improvement-delta">+2.0 (+37%)</div>
+            </div>
+            <div class="improvement-card green">
+                <div class="improvement-arrow">
+                    <span class="old">21%</span>
+                    <span class="arrow">&rarr;</span>
+                    <span class="new">52%</span>
+                </div>
+                <div class="improvement-label">ตอบถูกต้อง</div>
+                <div class="improvement-delta">+31% (2.5x)</div>
+            </div>
+            <div class="improvement-card green">
+                <div class="improvement-arrow">
+                    <span class="old">43%</span>
+                    <span class="arrow">&rarr;</span>
+                    <span class="new">74%</span>
+                </div>
+                <div class="improvement-label">แหล่งอ้างอิงถูกต้อง</div>
+                <div class="improvement-delta">+31%</div>
+            </div>
+            <div class="improvement-card green">
+                <div class="improvement-arrow">
+                    <span class="old">19%</span>
+                    <span class="arrow">&rarr;</span>
+                    <span class="new">8%</span>
+                </div>
+                <div class="improvement-label">ไม่พบข้อมูล (ยิ่งต่ำยิ่งดี)</div>
+                <div class="improvement-delta">-11%</div>
+            </div>
+            <div class="improvement-card green">
+                <div class="improvement-arrow">
+                    <span class="old">28%</span>
+                    <span class="arrow">&rarr;</span>
+                    <span class="new">13%</span>
+                </div>
+                <div class="improvement-label">ตอบผิด (ยิ่งต่ำยิ่งดี)</div>
+                <div class="improvement-delta">-15%</div>
+            </div>
+            <div class="improvement-card green">
+                <div class="improvement-arrow">
+                    <span class="old">100%</span>
+                    <span class="arrow">&rarr;</span>
+                    <span class="new">100%</span>
+                </div>
+                <div class="improvement-label">ภาษาราชการถูกต้อง</div>
+                <div class="improvement-delta">คงที่ตลอด</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 8.3 Score Progress Chart -->
+    <div class="chart-container">
+        <div class="chart-title">คะแนนเฉลี่ย (/10) &mdash; Progress ตลอดการพัฒนา</div>
+        <div style="position: relative;">
+            <!-- Y-axis labels -->
+            <div style="position:absolute; left:-4px; top:0; bottom:30px; width:30px; display:flex; flex-direction:column; justify-content:space-between; font-size:0.7rem; color:#9e9e9e; z-index:2;">
+                <span>10</span>
+                <span>8</span>
+                <span>6</span>
+                <span>4</span>
+                <span>2</span>
+                <span>0</span>
+            </div>
+            <div style="margin-left: 30px;">
+                <div class="bar-chart">
+                    <!-- Grid lines -->
+                    <div class="chart-grid">
+                        <div class="chart-grid-line" style="bottom: 20%;"></div>
+                        <div class="chart-grid-line" style="bottom: 40%;"></div>
+                        <div class="chart-grid-line" style="bottom: 60%;"></div>
+                        <div class="chart-grid-line" style="bottom: 80%;"></div>
+                    </div>
+
+                    <!-- Baseline -->
+                    <div class="bar-group">
+                        <div class="bar" style="height:54%; background: linear-gradient(to top, #ef5350, #e57373);">
+                            <div class="bar-value" style="color:#c62828;">5.4</div>
+                        </div>
+                        <div class="bar-label">Baseline</div>
+                    </div>
+
+                    <!-- Run 2 -->
+                    <div class="bar-group">
+                        <div class="bar" style="height:67%; background: linear-gradient(to top, #ffa726, #ffb74d);">
+                            <div class="bar-value" style="color:#e65100;">6.7</div>
+                        </div>
+                        <div class="bar-label">#2</div>
+                    </div>
+
+                    <!-- Run 3 -->
+                    <div class="bar-group">
+                        <div class="bar" style="height:67%; background: linear-gradient(to top, #ffa726, #ffb74d);">
+                            <div class="bar-value" style="color:#e65100;">6.7</div>
+                        </div>
+                        <div class="bar-label">#3</div>
+                    </div>
+
+                    <!-- Run 4 -->
+                    <div class="bar-group">
+                        <div class="bar" style="height:68%; background: linear-gradient(to top, #ffa726, #ffb74d);">
+                            <div class="bar-value" style="color:#e65100;">6.8</div>
+                        </div>
+                        <div class="bar-label">#4</div>
+                    </div>
+
+                    <!-- Run 5 -->
+                    <div class="bar-group">
+                        <div class="bar" style="height:67%; background: linear-gradient(to top, #ffa726, #ffb74d);">
+                            <div class="bar-value" style="color:#e65100;">6.7</div>
+                        </div>
+                        <div class="bar-label">#5</div>
+                    </div>
+
+                    <!-- Run 6 -->
+                    <div class="bar-group">
+                        <div class="bar" style="height:70%; background: linear-gradient(to top, #66bb6a, #81c784);">
+                            <div class="bar-value" style="color:#2e7d32;">7.0</div>
+                        </div>
+                        <div class="bar-label">#6</div>
+                    </div>
+
+                    <!-- Run 7 -->
+                    <div class="bar-group">
+                        <div class="bar" style="height:73%; background: linear-gradient(to top, #43a047, #66bb6a);">
+                            <div class="bar-value" style="color:#2e7d32;">7.3</div>
+                        </div>
+                        <div class="bar-label">#7</div>
+                    </div>
+
+                    <!-- Run 8 -->
+                    <div class="bar-group">
+                        <div class="bar" style="height:67%; background: linear-gradient(to top, #ffa726, #ffb74d);">
+                            <div class="bar-value" style="color:#e65100;">6.7</div>
+                        </div>
+                        <div class="bar-label">#8</div>
+                    </div>
+
+                    <!-- Run 9 -->
+                    <div class="bar-group">
+                        <div class="bar" style="height:71%; background: linear-gradient(to top, #66bb6a, #81c784);">
+                            <div class="bar-value" style="color:#2e7d32;">7.1</div>
+                        </div>
+                        <div class="bar-label">#9</div>
+                    </div>
+
+                    <!-- Run 10 -->
+                    <div class="bar-group">
+                        <div class="bar" style="height:69%; background: linear-gradient(to top, #ffa726, #ffb74d);">
+                            <div class="bar-value" style="color:#e65100;">6.9</div>
+                        </div>
+                        <div class="bar-label">#10</div>
+                    </div>
+
+                    <!-- Run 11 -->
+                    <div class="bar-group">
+                        <div class="bar" style="height:72%; background: linear-gradient(to top, #66bb6a, #81c784);">
+                            <div class="bar-value" style="color:#2e7d32;">7.2</div>
+                        </div>
+                        <div class="bar-label">#11</div>
+                    </div>
+
+                    <!-- Run 12 -->
+                    <div class="bar-group">
+                        <div class="bar" style="height:72%; background: linear-gradient(to top, #66bb6a, #81c784);">
+                            <div class="bar-value" style="color:#2e7d32;">7.2</div>
+                        </div>
+                        <div class="bar-label">#12</div>
+                    </div>
+
+                    <!-- Run 13 -->
+                    <div class="bar-group">
+                        <div class="bar" style="height:71%; background: linear-gradient(to top, #66bb6a, #81c784);">
+                            <div class="bar-value" style="color:#2e7d32;">7.1</div>
+                        </div>
+                        <div class="bar-label">#13</div>
+                    </div>
+
+                    <!-- Run 14 -->
+                    <div class="bar-group">
+                        <div class="bar" style="height:74%; background: linear-gradient(to top, #43a047, #66bb6a);">
+                            <div class="bar-value" style="color:#2e7d32;">7.4</div>
+                        </div>
+                        <div class="bar-label">#14</div>
+                    </div>
+
+                    <!-- Run 15 -->
+                    <div class="bar-group">
+                        <div class="bar" style="height:74%; background: linear-gradient(to top, #43a047, #66bb6a);">
+                            <div class="bar-value" style="color:#2e7d32;">7.4</div>
+                        </div>
+                        <div class="bar-label">#15</div>
+                    </div>
+
+                    <!-- Run 17 -->
+                    <div class="bar-group">
+                        <div class="bar" style="height:71%; background: linear-gradient(to top, #66bb6a, #81c784);">
+                            <div class="bar-value" style="color:#2e7d32;">7.1</div>
+                        </div>
+                        <div class="bar-label">#17</div>
+                    </div>
+
+                    <!-- Run 18 -->
+                    <div class="bar-group">
+                        <div class="bar" style="height:73%; background: linear-gradient(to top, #43a047, #66bb6a);">
+                            <div class="bar-value" style="color:#2e7d32;">7.3</div>
+                        </div>
+                        <div class="bar-label">#18</div>
+                    </div>
+
+                    <!-- Run 20 (final) -->
+                    <div class="bar-group">
+                        <div class="bar" style="height:74%; background: linear-gradient(to top, #1b5e20, #2e7d32); box-shadow: 0 0 8px rgba(46,125,50,0.4);">
+                            <div class="bar-value" style="color:#1b5e20; font-size:0.82rem;">7.4</div>
+                        </div>
+                        <div class="bar-label" style="font-weight:700; color:var(--success);">Final</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <p style="text-align:center; font-size:0.78rem; color:var(--text-light); margin-top:34px;">
+            * ไม่รวม Run #16 (2.9) และ #19 (1.6) ที่ server ล่มระหว่างทดสอบ &mdash; 18 รอบที่ valid จาก 20 รอบทั้งหมด
+        </p>
+    </div>
+
+    <!-- 8.4 Development Timeline -->
+    <div class="card">
+        <h3>8.3 Milestone Timeline &mdash; เส้นทางการพัฒนา</h3>
+
+        <div class="timeline">
+            <!-- Baseline -->
+            <div class="timeline-item">
+                <div class="timeline-dot milestone"></div>
+                <div class="timeline-date">15 มี.ค. 2569 &mdash; 16:43</div>
+                <div class="timeline-title">Baseline &mdash; ระบบเริ่มต้น</div>
+                <span class="timeline-score">5.4/10</span>
+                <span class="timeline-score" style="background:#fce4ec; color:var(--danger);">ถูก 21%</span>
+                <span class="timeline-score" style="background:#fce4ec; color:var(--danger);">Source 43%</span>
+                <div class="timeline-desc">ระบบ RAG เริ่มต้น: PDF page-based chunking, embedding-only search, basic prompt</div>
+            </div>
+
+            <!-- Run 2: First tuning -->
+            <div class="timeline-item">
+                <div class="timeline-dot"></div>
+                <div class="timeline-date">15 มี.ค. 2569 &mdash; 17:52</div>
+                <div class="timeline-title">v1.1 &mdash; เพิ่ม Hybrid Search (BM25 + RRF)</div>
+                <span class="timeline-score up">6.7/10</span>
+                <span class="timeline-score up">ถูก 40%</span>
+                <span class="timeline-score up">Source 60%</span>
+                <div class="timeline-changes">
+                    <ul>
+                        <li>เพิ่ม BM25 keyword search + Reciprocal Rank Fusion</li>
+                        <li>เพิ่ม Thai tokenizer พร้อม numeral normalization</li>
+                        <li>เพิ่ม Query rewriting ด้วย GPT-4o-mini</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Runs 3-5: Iterating -->
+            <div class="timeline-item">
+                <div class="timeline-dot"></div>
+                <div class="timeline-date">15 มี.ค. 2569 &mdash; 18:13 - 18:54</div>
+                <div class="timeline-title">v1.2-1.4 &mdash; ปรับจูน Source Boosting + Per-Source Cap</div>
+                <span class="timeline-score">6.7-6.8/10</span>
+                <div class="timeline-changes">
+                    <ul>
+                        <li>Source boost: 5x &rarr; 10x สำหรับ regulation ที่ตรง + penalty 0.3x ที่ไม่ตรง</li>
+                        <li>Per-source cap: จำกัด max 3 chunks ต่อ source</li>
+                        <li>ไม่พบข้อมูล: ลดจาก 8% &rarr; 2%</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Run 6: 7.0 -->
+            <div class="timeline-item">
+                <div class="timeline-dot milestone"></div>
+                <div class="timeline-date">15 มี.ค. 2569 &mdash; 19:18</div>
+                <div class="timeline-title">v1.5 &mdash; Adjacent Page Expansion + Prompt Overhaul</div>
+                <span class="timeline-score up">7.0/10</span>
+                <span class="timeline-score up">ถูก 45%</span>
+                <span class="timeline-score up">Source 69%</span>
+                <div class="timeline-changes">
+                    <ul>
+                        <li>Adjacent &plusmn;1 page: ดึงหน้าข้างเคียงของ top 2 sources</li>
+                        <li>System prompt ใหม่: กระชับ, คำนวณตัวเลข, ใช้สรรพนามราชการ</li>
+                        <li>TOP_K 15&rarr;8, MAX_ANSWER_TOKENS 600&rarr;400, MAX_CONTEXT_CHUNKS=12</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Run 7: Best v1 -->
+            <div class="timeline-item">
+                <div class="timeline-dot milestone"></div>
+                <div class="timeline-date">15 มี.ค. 2569 &mdash; 22:11</div>
+                <div class="timeline-title">v1.6 &mdash; Citation Filtering (&lt;&lt;REFS&gt;&gt;)</div>
+                <span class="timeline-score up">7.3/10</span>
+                <span class="timeline-score up">ถูก 53%</span>
+                <span class="timeline-score up">Source 71%</span>
+                <div class="timeline-changes">
+                    <ul>
+                        <li>LLM ระบุ source ที่ใช้จริงใน <code>&lt;&lt;REFS&gt;&gt;</code> tag</li>
+                        <li>ระบบ parse + filter แสดงเฉพาะ source ที่อ้างอิงจริง</li>
+                        <li>Group-by-source prompt: จัดกลุ่ม context ตามเอกสาร</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Day 2: Iterating (runs 8-18) -->
+            <div class="timeline-item">
+                <div class="timeline-dot"></div>
+                <div class="timeline-date">16 มี.ค. 2569 &mdash; 10:36 - 15:20</div>
+                <div class="timeline-title">v1.7-1.9 &mdash; Fine-tuning Parameters (11 รอบ)</div>
+                <span class="timeline-score">6.7-7.4/10</span>
+                <div class="timeline-changes">
+                    <ul>
+                        <li>ทดลองปรับ TOP_K, boost weights, per-source cap, prompt wording</li>
+                        <li>ทดสอบ 50 ข้อ/รอบ เพื่อ iterate เร็วขึ้น</li>
+                        <li>Best run: 7.4/10 (58% ถูก, 74% source) &mdash; เข้าใกล้ ceiling ของ page-based chunking</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- v2: Structured Data -->
+            <div class="timeline-item">
+                <div class="timeline-dot final"></div>
+                <div class="timeline-date">16 มี.ค. 2569 &mdash; 21:58</div>
+                <div class="timeline-title">v2.0 &mdash; Structured Data Extraction + Enhanced RAG</div>
+                <span class="timeline-score up" style="font-size:0.95rem;">7.4/10</span>
+                <span class="timeline-score up">ถูก 52%</span>
+                <span class="timeline-score up">Source 74%</span>
+                <div class="timeline-desc" style="font-weight:600; color: var(--primary);">
+                    เปลี่ยน architecture ใหม่ &mdash; GPT-4o วิเคราะห์ PDF ครั้งเดียว &rarr; Structured JSON &rarr; Section-based chunks + Q&A pairs
+                </div>
+                <div class="timeline-changes">
+                    <ul>
+                        <li>สร้าง <code>extract_structured.py</code>: GPT-4o สกัด JSON จาก 44 PDFs (39 สำเร็จ)</li>
+                        <li>สร้าง <code>ingest_v2.py</code>: Section chunks (846) + Q&A pairs (285) = 1,131 chunks</li>
+                        <li>Metadata-filtered search: ค้นหาตาม <code>regulation_number</code> + 2x boost</li>
+                        <li>Q&A pair boost: 1.5x RRF สำหรับ Q&A chunks ที่ match</li>
+                        <li>เพิ่ม conversation history ใน LLM prompt (จำบริบทได้)</li>
+                        <li>ทดสอบ 100 ข้อ &mdash; ผลเทียบเท่า best v1 แต่บนฐานข้อมูลที่ดีกว่า</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 8.4 All Runs Table -->
+    <div class="card">
+        <h3>8.4 ผลลัพธ์ทุกรอบการทดสอบ</h3>
+        <div style="overflow-x: auto;">
+            <table style="font-size: 0.84rem;">
+                <tr>
+                    <th>#</th>
+                    <th>วันเวลา</th>
+                    <th>จำนวนข้อ</th>
+                    <th>คะแนนเฉลี่ย</th>
+                    <th>ถูกต้อง</th>
+                    <th>ถูกบางส่วน</th>
+                    <th>ผิด</th>
+                    <th>ไม่พบ</th>
+                    <th>Source ถูก</th>
+                    <th>หมายเหตุ</th>
+                </tr>
+                <tr style="background:#fff3e0;">
+                    <td><b>1</b></td><td>15/03 16:43</td><td>100</td>
+                    <td><b style="color:var(--danger);">5.4</b></td>
+                    <td>21%</td><td>32%</td><td>28%</td><td>19%</td><td>43%</td>
+                    <td><b>Baseline</b></td>
+                </tr>
+                <tr>
+                    <td>2</td><td>15/03 17:52</td><td>100</td>
+                    <td><b>6.7</b></td>
+                    <td>40%</td><td>31%</td><td>21%</td><td>8%</td><td>60%</td>
+                    <td>+ Hybrid search</td>
+                </tr>
+                <tr>
+                    <td>3</td><td>15/03 18:13</td><td>100</td>
+                    <td><b>6.7</b></td>
+                    <td>42%</td><td>27%</td><td>26%</td><td>5%</td><td>63%</td>
+                    <td>+ Source boost</td>
+                </tr>
+                <tr>
+                    <td>4</td><td>15/03 18:33</td><td>100</td>
+                    <td><b>6.8</b></td>
+                    <td>44%</td><td>28%</td><td>23%</td><td>5%</td><td>65%</td>
+                    <td>+ Per-source cap</td>
+                </tr>
+                <tr>
+                    <td>5</td><td>15/03 18:54</td><td>100</td>
+                    <td><b>6.7</b></td>
+                    <td>37%</td><td>36%</td><td>25%</td><td>2%</td><td>69%</td>
+                    <td>+ Non-match penalty</td>
+                </tr>
+                <tr>
+                    <td>6</td><td>15/03 19:18</td><td>100</td>
+                    <td><b style="color:var(--success);">7.0</b></td>
+                    <td>45%</td><td>31%</td><td>22%</td><td>2%</td><td>69%</td>
+                    <td>+ Adjacent pages + Prompt</td>
+                </tr>
+                <tr style="background:#e8f5e9;">
+                    <td><b>7</b></td><td>15/03 22:11</td><td>100</td>
+                    <td><b style="color:var(--success);">7.3</b></td>
+                    <td>53%</td><td>25%</td><td>20%</td><td>2%</td><td>71%</td>
+                    <td><b>Best v1 (100 ข้อ)</b></td>
+                </tr>
+                <tr>
+                    <td>8</td><td>16/03 10:36</td><td>100</td>
+                    <td><b>6.7</b></td>
+                    <td>40%</td><td>32%</td><td>24%</td><td>4%</td><td>67%</td>
+                    <td>New question set</td>
+                </tr>
+                <tr>
+                    <td>9</td><td>16/03 11:58</td><td>50</td>
+                    <td><b>7.1</b></td>
+                    <td>44%</td><td>38%</td><td>14%</td><td>4%</td><td>66%</td>
+                    <td>50-question iteration</td>
+                </tr>
+                <tr>
+                    <td>10</td><td>16/03 13:26</td><td>50</td>
+                    <td><b>6.9</b></td>
+                    <td>38%</td><td>42%</td><td>16%</td><td>4%</td><td>68%</td>
+                    <td></td>
+                </tr>
+                <tr>
+                    <td>11</td><td>16/03 13:39</td><td>50</td>
+                    <td><b>7.2</b></td>
+                    <td>44%</td><td>42%</td><td>14%</td><td>0%</td><td>70%</td>
+                    <td>0% Not Found</td>
+                </tr>
+                <tr>
+                    <td>12</td><td>16/03 13:54</td><td>50</td>
+                    <td><b>7.2</b></td>
+                    <td>48%</td><td>36%</td><td>16%</td><td>0%</td><td>72%</td>
+                    <td></td>
+                </tr>
+                <tr>
+                    <td>13</td><td>16/03 14:06</td><td>50</td>
+                    <td><b>7.1</b></td>
+                    <td>44%</td><td>40%</td><td>14%</td><td>2%</td><td>72%</td>
+                    <td></td>
+                </tr>
+                <tr>
+                    <td>14</td><td>16/03 14:25</td><td>50</td>
+                    <td><b style="color:var(--success);">7.4</b></td>
+                    <td>50%</td><td>36%</td><td>14%</td><td>0%</td><td>74%</td>
+                    <td>Best v1 (50 ข้อ)</td>
+                </tr>
+                <tr>
+                    <td>15</td><td>16/03 14:39</td><td>50</td>
+                    <td><b style="color:var(--success);">7.4</b></td>
+                    <td>58%</td><td>26%</td><td>16%</td><td>0%</td><td>72%</td>
+                    <td>Highest correct %</td>
+                </tr>
+                <tr style="background:#fce4ec;">
+                    <td>16</td><td>16/03 14:46</td><td>50</td>
+                    <td style="color:var(--danger);"><b>2.9</b></td>
+                    <td>10%</td><td>6%</td><td>6%</td><td>78%</td><td>14%</td>
+                    <td style="color:var(--danger);">Server error (HTTP 404)</td>
+                </tr>
+                <tr>
+                    <td>17</td><td>16/03 15:03</td><td>50</td>
+                    <td><b>7.1</b></td>
+                    <td>50%</td><td>34%</td><td>14%</td><td>2%</td><td>62%</td>
+                    <td></td>
+                </tr>
+                <tr>
+                    <td>18</td><td>16/03 15:20</td><td>50</td>
+                    <td><b>7.3</b></td>
+                    <td>44%</td><td>42%</td><td>14%</td><td>0%</td><td>70%</td>
+                    <td>Last v1</td>
+                </tr>
+                <tr style="background:#fce4ec;">
+                    <td>19</td><td>16/03 21:33</td><td>100</td>
+                    <td style="color:var(--danger);"><b>1.6</b></td>
+                    <td>0%</td><td>0%</td><td>2%</td><td>98%</td><td>0%</td>
+                    <td style="color:var(--danger);">No auth token (HTTP 403)</td>
+                </tr>
+                <tr style="background:#e8f5e9;">
+                    <td><b>20</b></td><td>16/03 21:58</td><td>100</td>
+                    <td><b style="color:var(--success); font-size:1rem;">7.4</b></td>
+                    <td><b>52%</b></td><td>27%</td><td>13%</td><td>8%</td><td><b>74%</b></td>
+                    <td><b>v2 Structured Data</b></td>
+                </tr>
+            </table>
+        </div>
+    </div>
+
+    <!-- 8.5 Final Results Detail -->
+    <div class="card">
+        <h3>8.5 ผลลัพธ์ล่าสุด &mdash; v2 Structured Data (100 ข้อ)</h3>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-value good">7.4/10</div>
+                <div class="stat-label">คะแนนเฉลี่ย</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value good">52%</div>
+                <div class="stat-label">ตอบถูกต้อง</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value warn">27%</div>
+                <div class="stat-label">ตอบถูกบางส่วน</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value bad">13%</div>
+                <div class="stat-label">ตอบผิด</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">8%</div>
+                <div class="stat-label">ไม่พบข้อมูล</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value good">74%</div>
+                <div class="stat-label">แหล่งอ้างอิงถูกต้อง</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value good">75%</div>
+                <div class="stat-label">ความกระชับดี</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value good">100%</div>
+                <div class="stat-label">ภาษาราชการถูกต้อง</div>
+            </div>
+        </div>
+
+        <h4>คะแนนตามประเภทคำถาม:</h4>
+
+        <div class="score-bar-container">
+            <div class="score-bar-label"><span>ความหมาย (Definition)</span><span>7.9/10</span></div>
+            <div class="score-bar"><div class="score-bar-fill" style="width:79%; background: linear-gradient(90deg, #43a047, #66bb6a);">79%</div></div>
+        </div>
+        <div class="score-bar-container">
+            <div class="score-bar-label"><span>เงื่อนไข (Condition)</span><span>7.8/10</span></div>
+            <div class="score-bar"><div class="score-bar-fill" style="width:78%; background: linear-gradient(90deg, #43a047, #66bb6a);">78%</div></div>
+        </div>
+        <div class="score-bar-container">
+            <div class="score-bar-label"><span>ขั้นตอน (Procedure)</span><span>7.6/10</span></div>
+            <div class="score-bar"><div class="score-bar-fill" style="width:76%; background: linear-gradient(90deg, #43a047, #66bb6a);">76%</div></div>
+        </div>
+        <div class="score-bar-container">
+            <div class="score-bar-label"><span>ตัวเลข (Numeric)</span><span>6.9/10</span></div>
+            <div class="score-bar"><div class="score-bar-fill" style="width:69%; background: linear-gradient(90deg, #fb8c00, #ffa726);">69%</div></div>
+        </div>
+        <div class="score-bar-container">
+            <div class="score-bar-label"><span>สถานการณ์ (Scenario)</span><span>6.6/10</span></div>
+            <div class="score-bar"><div class="score-bar-fill" style="width:66%; background: linear-gradient(90deg, #fb8c00, #ffa726);">66%</div></div>
+        </div>
+
+        <h4 style="margin-top: 24px;">การกระจายคะแนน:</h4>
+        <table>
+            <tr><th>คะแนน</th><th>จำนวน</th><th>กราฟ</th></tr>
+            <tr><td>10</td><td>34</td><td><div style="background:#2e7d32; height:18px; border-radius:4px; width:340px;"></div></td></tr>
+            <tr><td>9</td><td>12</td><td><div style="background:#43a047; height:18px; border-radius:4px; width:120px;"></div></td></tr>
+            <tr><td>8</td><td>5</td><td><div style="background:#66bb6a; height:18px; border-radius:4px; width:50px;"></div></td></tr>
+            <tr><td>7</td><td>14</td><td><div style="background:#aed581; height:18px; border-radius:4px; width:140px;"></div></td></tr>
+            <tr><td>6</td><td>13</td><td><div style="background:#ffa726; height:18px; border-radius:4px; width:130px;"></div></td></tr>
+            <tr><td>5</td><td>2</td><td><div style="background:#ff9800; height:18px; border-radius:4px; width:20px;"></div></td></tr>
+            <tr><td>4</td><td>3</td><td><div style="background:#ef6c00; height:18px; border-radius:4px; width:30px;"></div></td></tr>
+            <tr><td>3</td><td>16</td><td><div style="background:#c62828; height:18px; border-radius:4px; width:160px;"></div></td></tr>
+            <tr><td>2</td><td>1</td><td><div style="background:#b71c1c; height:18px; border-radius:4px; width:10px;"></div></td></tr>
+        </table>
+    </div>
+</section>
+
+<!-- ============================================ -->
+<!-- SECTION 9: FILE STRUCTURE                    -->
+<!-- ============================================ -->
+<section id="files">
+    <div class="section-header">
+        <div class="section-number">9</div>
+        <h2>โครงสร้างไฟล์ทั้งหมด</h2>
+    </div>
+
+    <div class="card">
+        <div class="file-tree">
+<span class="dir">srt_chatbot/</span>
+├── <span class="file">.env</span>                          <span class="desc"># OPENAI_API_KEY, JWT_SECRET</span>
+├── <span class="dir">backend/</span>
+│   ├── <span class="file">main.py</span>                   <span class="desc"># FastAPI app + endpoints</span>
+│   ├── <span class="file">rag.py</span>                    <span class="desc"># RAG pipeline: retrieve + prompt + generate</span>
+│   ├── <span class="file">config.py</span>                 <span class="desc"># Configuration (models, params)</span>
+│   ├── <span class="file">auth.py</span>                   <span class="desc"># JWT authentication</span>
+│   ├── <span class="file">users.json</span>                <span class="desc"># User credentials (bcrypt hashed)</span>
+│   ├── <span class="file">ingest.py</span>                 <span class="desc"># v1 ingestion (PDF page-based chunks)</span>
+│   ├── <span class="file">ingest_v2.py</span>              <span class="desc"># v2 ingestion (structured JSON chunks)</span>
+│   ├── <span class="file">extract_structured.py</span>     <span class="desc"># GPT-4o PDF → structured JSON</span>
+│   ├── <span class="file">qa_audit.py</span>               <span class="desc"># Automated QA testing</span>
+│   ├── <span class="file">rag_v1.py</span>                 <span class="desc"># Backup rag v1</span>
+│   ├── <span class="file">config_v1.py</span>              <span class="desc"># Backup config v1</span>
+│   ├── <span class="dir">structured_data/</span>          <span class="desc"># 39 structured JSON files</span>
+│   ├── <span class="dir">chroma_data/</span>              <span class="desc"># ChromaDB persistent storage</span>
+│   └── <span class="dir">qa_audits/</span>                <span class="desc"># QA audit reports + results</span>
+├── <span class="dir">extension/</span>
+│   ├── <span class="file">manifest.json</span>             <span class="desc"># Chrome extension config (Manifest V3)</span>
+│   ├── <span class="file">sidepanel.html</span>            <span class="desc"># UI structure (Login + Chat)</span>
+│   ├── <span class="file">sidepanel.css</span>             <span class="desc"># Styles</span>
+│   ├── <span class="file">sidepanel.js</span>              <span class="desc"># Frontend logic (auth, chat, streaming)</span>
+│   ├── <span class="file">background.js</span>             <span class="desc"># Service worker</span>
+│   └── <span class="dir">icons/</span>                    <span class="desc"># Extension icons (16, 48, 128px)</span>
+└── <span class="dir">data/</span>
+    └── <span class="dir">pdfs/</span>                     <span class="desc"># 44 regulation PDF files</span>
+        </div>
+    </div>
+
+    <div class="card">
+        <h3>วิธีรันระบบ</h3>
+        <div class="code-block">
+<span class="comment"># 1. Start Backend Server</span>
+<span class="keyword">cd</span> backend && python -m uvicorn main:app --host 0.0.0.0 --port 8000
+
+<span class="comment"># 2. Data Extraction (ทำครั้งเดียว)</span>
+<span class="keyword">cd</span> backend && python extract_structured.py
+
+<span class="comment"># 3. Ingestion (ทำเมื่อข้อมูลเปลี่ยน)</span>
+<span class="keyword">cd</span> backend && python ingest_v2.py
+
+<span class="comment"># 4. QA Audit (ทดสอบคุณภาพ)</span>
+<span class="keyword">cd</span> backend && python qa_audit.py
+
+<span class="comment"># 5. Chrome Extension</span>
+<span class="comment"># Load extension/ directory ใน Chrome (chrome://extensions → Load unpacked)</span>
+<span class="comment"># หรือเปิด http://localhost:8000 ใน browser</span>
+        </div>
+    </div>
+</section>
+
+</div>
+
+<!-- Footer -->
+<div style="background: var(--primary); color: white; text-align: center; padding: 30px; font-size: 0.85rem; opacity: 0.9;">
+    SRT Chatbot System Documentation &mdash; Generated March 2026
+</div>
+
+</body>
+</html>

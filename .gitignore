@@ -1,0 +1,34 @@
+# Secrets & credentials
+.env
+backend/users.json
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Database & vector store
+backend/chat_history.db
+backend/chroma_data/
+
+# Source data (large)
+data/
+*.zip
+
+# Generated files (QA audit, structured extraction)
+backend/structured_data/
+backend/qa_results.json
+backend/qa_questions.json
+backend/qa_audit_report.md
+backend/qa_audits/
+qa_audit_report.md
+qa_questions.json
+qa_results.json
+
+# Temp
+tmp.txt
+todo.txt
+
+# Local config
+.mcp.json
+.claude/

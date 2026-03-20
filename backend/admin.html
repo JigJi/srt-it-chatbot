@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SRT Chatbot — Admin Dashboard</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+:root {
+  --primary: #1a237e;
+  --primary-light: #e8eaf6;
+  --bg: #f5f5f5;
+  --card-bg: #ffffff;
+  --text: #1a1a1a;
+  --text-secondary: #6b6b6b;
+  --border: #e5e5e5;
+  --green: #16a34a;
+  --red: #dc2626;
+}
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans Thai', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+/* Login */
+.login-overlay {
+  position: fixed;
+  inset: 0;
+  background: var(--bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+.login-overlay.hidden { display: none; }
+.login-box {
+  width: 100%;
+  max-width: 360px;
+  padding: 48px 32px;
+  text-align: center;
+}
+.login-box h1 {
+  font-size: 22px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+.login-box p {
+  font-size: 14px;
+  color: var(--text-secondary);
+  margin-bottom: 28px;
+}
+.login-box input {
+  width: 100%;
+  padding: 12px 16px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-size: 14px;
+  outline: none;
+  margin-bottom: 12px;
+  transition: border-color 0.2s;
+}
+.login-box input:focus {
+  border-color: var(--primary);
+}
+.login-box button {
+  width: 100%;
+  padding: 12px;
+  border: none;
+  border-radius: 10px;
+  background: var(--primary);
+  color: white;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  margin-top: 4px;
+}
+.login-box button:hover { background: #283593; }
+.login-error {
+  color: var(--red);
+  font-size: 13px;
+  margin-top: 8px;
+  min-height: 20px;
+}
+
+/* Dashboard */
+.dashboard { display: none; max-width: 960px; margin: 0 auto; padding: 24px 20px; }
+.dashboard.visible { display: block; }
+.dash-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+}
+.dash-header h1 { font-size: 22px; font-weight: 700; }
+.dash-header button {
+  padding: 8px 16px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: white;
+  font-size: 13px;
+  cursor: pointer;
+  color: var(--text-secondary);
+}
+.dash-header button:hover { background: #fef2f2; color: var(--red); }
+
+/* Stat cards */
+.stat-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 16px;
+  margin-bottom: 28px;
+}
+.stat-card {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+}
+.stat-card .label {
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin-bottom: 4px;
+}
+.stat-card .value {
+  font-size: 28px;
+  font-weight: 700;
+}
+.stat-card .value.green { color: var(--green); }
+.stat-card .value.red { color: var(--red); }
+
+/* Chart */
+.chart-section {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 28px;
+}
+.chart-section h2 {
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 16px;
+}
+.bar-chart {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  height: 180px;
+  padding-top: 8px;
+  overflow-x: auto;
+}
+.bar-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 28px;
+  flex: 1;
+}
+.bar {
+  width: 100%;
+  max-width: 32px;
+  background: var(--primary);
+  border-radius: 4px 4px 0 0;
+  min-height: 2px;
+  transition: height 0.3s;
+}
+.bar-label {
+  font-size: 10px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+.bar-value {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--primary);
+}
+
+/* Negative feedback table */
+.table-section {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 28px;
+}
+.table-section h2 {
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 16px;
+}
+.neg-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.neg-table th {
+  text-align: left;
+  padding: 10px 12px;
+  border-bottom: 2px solid var(--border);
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+.neg-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+.neg-table tr:last-child td { border-bottom: none; }
+.neg-table .q-col { max-width: 300px; }
+.neg-table .a-col { max-width: 400px; }
+.td-text {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  line-height: 1.5;
+}
+.empty-state {
+  text-align: center;
+  padding: 32px;
+  color: var(--text-secondary);
+  font-size: 14px;
+}
+
+/* Loading spinner */
+.loading {
+  text-align: center;
+  padding: 48px;
+  color: var(--text-secondary);
+}
+</style>
+</head>
+<body>
+
+<!-- Login overlay -->
+<div class="login-overlay" id="loginOverlay">
+  <div class="login-box">
+    <h1>Admin Dashboard</h1>
+    <p>SRT Chatbot — เข้าสู่ระบบเพื่อดูสถิติ</p>
+    <form id="loginForm">
+      <input type="text" id="username" placeholder="ชื่อผู้ใช้" required autocomplete="username">
+      <input type="password" id="password" placeholder="รหัสผ่าน" required autocomplete="current-password">
+      <button type="submit">เข้าสู่ระบบ</button>
+    </form>
+    <div class="login-error" id="loginError"></div>
+  </div>
+</div>
+
+<!-- Dashboard -->
+<div class="dashboard" id="dashboard">
+  <div class="dash-header">
+    <h1>Admin Dashboard</h1>
+    <button id="logoutBtn">ออกจากระบบ</button>
+  </div>
+
+  <div class="stat-cards" id="statCards">
+    <div class="stat-card"><div class="label">คำถามทั้งหมด</div><div class="value" id="totalQuestions">-</div></div>
+    <div class="stat-card"><div class="label">ผู้ใช้</div><div class="value" id="totalUsers">-</div></div>
+    <div class="stat-card"><div class="label">👍 ถูกใจ</div><div class="value green" id="feedbackUp">-</div></div>
+    <div class="stat-card"><div class="label">👎 ไม่ถูกใจ</div><div class="value red" id="feedbackDown">-</div></div>
+    <div class="stat-card"><div class="label">Feedback</div><div class="value" id="totalFeedbacks">-</div></div>
+  </div>
+
+  <div class="chart-section">
+    <h2>คำถามต่อวัน</h2>
+    <div class="bar-chart" id="barChart"><div class="loading">กำลังโหลด...</div></div>
+  </div>
+
+  <div class="table-section">
+    <h2>คำตอบที่ได้รับ 👎</h2>
+    <div id="negTableWrapper"><div class="loading">กำลังโหลด...</div></div>
+  </div>
+
+  <div class="table-section">
+    <h2>Feedback ล่าสุด</h2>
+    <div id="feedbackTableWrapper"><div class="loading">กำลังโหลด...</div></div>
+  </div>
+</div>
+
+<script>
+const API_BASE = "";
+let token = sessionStorage.getItem("admin_token");
+
+function authHeaders() {
+  return { "Content-Type": "application/json", "Authorization": "Bearer " + token };
+}
+
+// Login
+document.getElementById("loginForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const err = document.getElementById("loginError");
+  err.textContent = "";
+  try {
+    const res = await fetch(API_BASE + "/api/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        username: document.getElementById("username").value.trim(),
+        password: document.getElementById("password").value,
+      }),
+    });
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      throw new Error(data.detail || "เข้าสู่ระบบไม่สำเร็จ");
+    }
+    const data = await res.json();
+    token = data.token;
+    sessionStorage.setItem("admin_token", token);
+    showDashboard();
+  } catch (e) {
+    err.textContent = e.message;
+  }
+});
+
+document.getElementById("logoutBtn").addEventListener("click", () => {
+  token = null;
+  sessionStorage.removeItem("admin_token");
+  document.getElementById("loginOverlay").classList.remove("hidden");
+  document.getElementById("dashboard").classList.remove("visible");
+});
+
+function showDashboard() {
+  document.getElementById("loginOverlay").classList.add("hidden");
+  document.getElementById("dashboard").classList.add("visible");
+  loadStats();
+}
+
+async function loadStats() {
+  try {
+    const res = await fetch(API_BASE + "/api/stats", { headers: authHeaders() });
+    if (res.status === 401 || res.status === 403) {
+      token = null;
+      sessionStorage.removeItem("admin_token");
+      document.getElementById("loginOverlay").classList.remove("hidden");
+      document.getElementById("dashboard").classList.remove("visible");
+      return;
+    }
+    const stats = await res.json();
+    renderStats(stats);
+    loadFeedbacks();
+  } catch (e) {
+    console.error("loadStats error:", e);
+  }
+}
+
+const CATEGORY_LABELS = { suggestion: "ข้อเสนอแนะ", bug: "แจ้งปัญหา", other: "อื่นๆ" };
+
+async function loadFeedbacks() {
+  const wrapper = document.getElementById("feedbackTableWrapper");
+  try {
+    const res = await fetch(API_BASE + "/api/feedback", { headers: authHeaders() });
+    if (!res.ok) { wrapper.innerHTML = '<div class="empty-state">โหลดไม่สำเร็จ</div>'; return; }
+    const feedbacks = await res.json();
+    if (feedbacks.length === 0) {
+      wrapper.innerHTML = '<div class="empty-state">ยังไม่มี feedback</div>';
+      return;
+    }
+    let html = '<table class="neg-table"><thead><tr><th>วันที่</th><th>ผู้ใช้</th><th>หมวดหมู่</th><th class="a-col">ข้อความ</th></tr></thead><tbody>';
+    feedbacks.forEach(fb => {
+      const date = new Date(fb.created_at).toLocaleDateString("th-TH", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+      html += `<tr><td>${date}</td><td>${escHtml(fb.username)}</td><td>${CATEGORY_LABELS[fb.category] || escHtml(fb.category)}</td><td class="a-col"><div class="td-text">${escHtml(fb.message)}</div></td></tr>`;
+    });
+    html += '</tbody></table>';
+    wrapper.innerHTML = html;
+  } catch (e) {
+    wrapper.innerHTML = '<div class="empty-state">โหลดไม่สำเร็จ</div>';
+  }
+}
+
+function renderStats(s) {
+  document.getElementById("totalQuestions").textContent = s.total_questions.toLocaleString();
+  document.getElementById("totalUsers").textContent = s.total_users.toLocaleString();
+  document.getElementById("feedbackUp").textContent = s.feedback_up.toLocaleString();
+  document.getElementById("feedbackDown").textContent = s.feedback_down.toLocaleString();
+  document.getElementById("totalFeedbacks").textContent = (s.total_feedbacks || 0).toLocaleString();
+
+  // Bar chart
+  const chart = document.getElementById("barChart");
+  const days = (s.questions_per_day || []).slice().reverse(); // oldest first
+  if (days.length === 0) {
+    chart.innerHTML = '<div class="empty-state">ยังไม่มีข้อมูล</div>';
+  } else {
+    const maxCount = Math.max(...days.map(d => d.count), 1);
+    chart.innerHTML = "";
+    days.forEach(d => {
+      const col = document.createElement("div");
+      col.className = "bar-col";
+      const val = document.createElement("div");
+      val.className = "bar-value";
+      val.textContent = d.count;
+      const bar = document.createElement("div");
+      bar.className = "bar";
+      bar.style.height = Math.max((d.count / maxCount) * 150, 2) + "px";
+      const label = document.createElement("div");
+      label.className = "bar-label";
+      label.textContent = d.date.slice(5); // MM-DD
+      col.appendChild(val);
+      col.appendChild(bar);
+      col.appendChild(label);
+      chart.appendChild(col);
+    });
+  }
+
+  // Negative feedback table
+  const wrapper = document.getElementById("negTableWrapper");
+  const negs = s.negative_answers || [];
+  if (negs.length === 0) {
+    wrapper.innerHTML = '<div class="empty-state">ยังไม่มีคำตอบที่ได้รับ 👎</div>';
+  } else {
+    let html = '<table class="neg-table"><thead><tr><th>วันที่</th><th>ผู้ใช้</th><th class="q-col">คำถาม</th><th class="a-col">คำตอบ</th></tr></thead><tbody>';
+    negs.forEach(n => {
+      const date = new Date(n.created_at).toLocaleDateString("th-TH", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+      const q = escHtml(n.question || "-");
+      const a = escHtml(n.content || "-");
+      html += `<tr><td>${date}</td><td>${escHtml(n.username)}</td><td class="q-col"><div class="td-text">${q}</div></td><td class="a-col"><div class="td-text">${a}</div></td></tr>`;
+    });
+    html += '</tbody></table>';
+    wrapper.innerHTML = html;
+  }
+}
+
+function escHtml(s) {
+  const d = document.createElement("div");
+  d.textContent = s;
+  return d.innerHTML;
+}
+
+// Auto-login if token exists
+if (token) {
+  showDashboard();
+}
+</script>
+</body>
+</html>
